@@ -12,6 +12,11 @@ export interface Expense {
   updated_at: string;
 }
 
+export interface Category {
+  id: number;
+  name: string;
+}
+
 export interface ExpenseFormData {
   amount: string;
   description: string;
@@ -35,6 +40,10 @@ export interface TopCategory {
   category: string;
   total: number;
   count: number;
+}
+
+export interface CategoryFormData {
+  name: string;
 }
 
 export interface DayExpenses {
