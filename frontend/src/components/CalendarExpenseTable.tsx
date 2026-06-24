@@ -3,17 +3,17 @@
  */
 
 import React, { useState } from "react";
-import { Expense, ExpenseFormData } from "../types";
+import { Expense } from "../types";
 import { formatCurrency, formatDate } from "../utils/expenseUtils";
 import { getCategoryEmoji } from "../constants/categoryEmojis";
 import { COLORS } from "../constants/colors";
 import { Button, Modal, Pagination } from "../vibes";
-import { ExpenseForm } from "./ExpenseForm.tsx";
-import { deleteExpense, updateExpense } from "../services/api";
+import { deleteExpense } from "../services/api";
 
 interface CalendarExpenseTableProps {
   expenses: Expense[];
   onExpenseUpdated: () => void;
+  onEditExpenseClick: (expense: Expense) => void;
 }
 
 const ITEMS_PER_PAGE = 10;
@@ -21,10 +21,10 @@ const ITEMS_PER_PAGE = 10;
 export function CalendarExpenseTable({
   expenses,
   onExpenseUpdated,
+  onEditExpenseClick
 }: CalendarExpenseTableProps) {
   const [currentPage, setCurrentPage] = useState(1);
-  const [editingExpense, setEditingExpense] = useState<Expense | null>(null);
-  const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+
   const [deletingExpense, setDeletingExpense] = useState<Expense | null>(null);
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
 
@@ -32,11 +32,6 @@ export function CalendarExpenseTable({
   const startIndex = (currentPage - 1) * ITEMS_PER_PAGE;
   const endIndex = startIndex + ITEMS_PER_PAGE;
   const currentExpenses = expenses.slice(startIndex, endIndex);
-
-  const handleEdit = (expense: Expense) => {
-    setEditingExpense(expense);
-    setIsEditModalOpen(true);
-  };
 
   const handleDelete = (expense: Expense) => {
     setDeletingExpense(expense);
@@ -53,19 +48,6 @@ export function CalendarExpenseTable({
     } catch (error) {
       console.error("Failed to delete expense:", error);
       alert("Failed to delete expense");
-    }
-  };
-
-  const handleUpdate = async (data: ExpenseFormData) => {
-    if (!editingExpense) return;
-    try {
-      await updateExpense(editingExpense.id, data);
-      setIsEditModalOpen(false);
-      setEditingExpense(null);
-      onExpenseUpdated();
-    } catch (error) {
-      console.error("Failed to update expense:", error);
-      throw error;
     }
   };
 
@@ -154,7 +136,7 @@ export function CalendarExpenseTable({
                   <Button
                     variant="secondary"
                     size="small"
-                    onClick={() => handleEdit(expense)}
+                    onClick={() => onEditExpenseClick(expense)}
                   >
                     Edit
                   </Button>
@@ -177,32 +159,6 @@ export function CalendarExpenseTable({
         totalPages={totalPages}
         onPageChange={setCurrentPage}
       />
-
-      <Modal
-        isOpen={isEditModalOpen}
-        onClose={() => {
-          setIsEditModalOpen(false);
-          setEditingExpense(null);
-        }}
-        title="Edit Expense"
-      >
-        {editingExpense && (
-          <ExpenseForm
-            initialData={{
-              amount: editingExpense.amount.toString(),
-              description: editingExpense.description,
-              category: editingExpense.category,
-              date: formatDate(new Date(editingExpense.date)),
-            }}
-            onSubmit={handleUpdate}
-            onCancel={() => {
-              setIsEditModalOpen(false);
-              setEditingExpense(null);
-            }}
-            submitLabel="Update Expense"
-          />
-        )}
-      </Modal>
 
       <Modal
         isOpen={isDeleteModalOpen}
