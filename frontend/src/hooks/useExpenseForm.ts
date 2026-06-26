@@ -73,6 +73,7 @@ export function useExpenseForm({ initialData, onSubmit }: UseExpenseFormProps) {
       setErrors({});
     } catch (error) {
       console.error("Form submission error:", error);
+      alert(`Error: ${(error as Error).message}`);
     } finally {
       setIsSubmitting(false);
     }
