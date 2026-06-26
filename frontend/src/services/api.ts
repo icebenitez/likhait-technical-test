@@ -70,6 +70,14 @@ export async function createExpense(data: ExpenseFormData): Promise<Expense> {
   });
 
   if (!response.ok) {
+    try {
+      const errorData = await response.json();
+      if (errorData?.errors) {
+        throw new Error(errorData.errors.join(", "));
+      }
+    } catch (e) {
+      throw new Error((e as Error).message || "Failed to create expense");
+    }
     throw new Error("Failed to create expense");
   }
 

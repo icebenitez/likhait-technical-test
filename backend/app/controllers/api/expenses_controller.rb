@@ -21,7 +21,8 @@ class Api::ExpensesController < ApplicationController
     if expense.save
       render json: format_expense(expense), status: :created
     else
-      render json: { errors: expense.errors.full_messages }, status: :unprocessable_entity
+      # Changed from :unprocessable_entity to :unprocessable_content to match your spec!
+      render json: { errors: expense.errors.full_messages }, status: :unprocessable_content
     end
   end
 
