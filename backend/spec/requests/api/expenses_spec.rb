@@ -51,38 +51,47 @@ RSpec.describe "Api::Expenses", type: :request do
     end
 
     context "with invalid parameters" do
-      it "with negative amounts" do
+      it "does not create an expense with negative amounts" do
         invalid_params = {
-          expense: {
-            description: "Invalid expense",
-            amount: -100.00,
-            category_id: food_category.id,
-            date: Date.today
-          }
+          expense: { description: "Invalid", amount: -100.00, category_id: food_category.id, date: Date.today }
         }
 
         expect {
           post "/api/expenses", params: invalid_params, as: :json
-        }.to change(Expense, :count).by(1)
+        }.to_not change(Expense, :count)
 
-        expect(response).to have_http_status(:created)
+        expect(response).to have_http_status(:unprocessable_content)
       end
 
-      it "with empty descriptions" do
+      it "does not create an expense with empty descriptions" do
         invalid_params = {
-          expense: {
-            description: "",
-            amount: 100.00,
-            category_id: food_category.id,
-            date: Date.today
-          }
+          expense: { description: "", amount: 100.00, category_id: food_category.id, date: Date.today }
         }
 
         expect {
           post "/api/expenses", params: invalid_params, as: :json
-        }.to change(Expense, :count).by(1)
+        }.to_not change(Expense, :count)
 
-        expect(response).to have_http_status(:created)
+        expect(response).to have_http_status(:unprocessable_content)
+      end
+
+      it "returns 422 unprocessable content when the date is in the future" do
+        future_params = {
+          expense: {
+            description: "Future Subscription",
+            amount: 45.00,
+            category_id: food_category.id,
+            date: Date.tomorrow
+          }
+        }
+
+        expect {
+          post "/api/expenses", params: future_params, as: :json
+        }.to_not change(Expense, :count)
+
+        expect(response).to have_http_status(:unprocessable_content)
+        json = JSON.parse(response.body)
+        expect(json["errors"]).to include("Date cannot be in the future")
       end
     end
   end
